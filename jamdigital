@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Premium Digital Clock & Javanese Calendar</title>
+  <style>
+    /* Reset & Background Estetik */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+      color: #ffffff;
+      font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Efek Dekorasi Lingkaran Abstrak di Background */
+    body::before, body::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: 1;
+      opacity: 0.4;
+    }
+    body::before {
+      width: 300px;
+      height: 300px;
+      background: #00ffcc;
+      top: 15%;
+      left: 20%;
+    }
+    body::after {
+      width: 400px;
+      height: 400px;
+      background: #d946ef;
+      bottom: 10%;
+      right: 15%;
+    }
+
+    /* Kontainer Utama (Glassmorphic Card) */
+    .clock-card {
+      position: relative;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 40px 60px;
+      border-radius: 30px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+
+    .clock-card:hover {
+      transform: translateY(-5px);
+    }
+
+    /* Label info kecil di atas jam */
+    .info-tag {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: rgba(255, 255, 255, 0.4);
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+
+    /* Desain Angka Jam */
+    #jam {
+      font-size: 5.5rem;
+      font-weight: 700;
+      font-family: 'Courier New', Courier, monospace; /* Monospace stabil agar angka tidak geser-geser */
+      color: #00f5d4;
+      text-shadow: 0 0 20px rgba(0, 245, 212, 0.4),
+                   0 0 40px rgba(0, 245, 212, 0.1);
+      line-height: 1;
+      margin-bottom: 20px;
+      letter-spacing: -1px;
+    }
+
+    /* Pembatas Tipis */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+      margin-bottom: 20px;
+    }
+
+    /* Desain Teks Tanggal & Weton */
+    #tanggal {
+      font-size: 1.25rem;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.85);
+      letter-spacing: 0.5px;
+    }
+
+    /* Highlight khusus untuk nama Pasaran Jawa (Weton) */
+    .weton-highlight {
+      background: linear-gradient(45deg, #ff007f, #7928ca);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 700;
+      padding: 0 4px;
+    }
+
+    /* Animasi Titik Dua Berkedip yang Halus */
+    .kedip {
+      animation: pulse 1s infinite alternate;
+      color: rgba(0, 245, 212, 0.3); /* Agak redup saat berkedip */
+    }
+
+    @keyframes pulse {
+      0% { opacity: 0.2; filter: drop-shadow(0 0 0px transparent); }
+      100% { opacity: 1; filter: drop-shadow(0 0 8px #00f5d4); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="clock-card">
+    <div class="info-tag">Waktu Indonesia Barat</div>
+    <div id="jam">00<span class="kedip">:</span>00<span class="kedip">:</span>00</div>
+    <div class="divider"></div>
+    <div id="tanggal">Memuat kalender...</div>
+  </div>
+
+  <script>
+    function tampilkanJam() {
+      let sekarang = new Date();
+
+      // Komponen waktu
+      let jam = sekarang.getHours();
+      let menit = formatDuaDigit(sekarang.getMinutes());
+      let detik = formatDuaDigit(sekarang.getSeconds());
+      let tanggal = sekarang.getDate();
+      let tahun = sekarang.getFullYear();
+
+      if (jam < 10) jam = "0" + jam;
+
+      // Array Nama Hari
+      let daftarHari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+      let hari = daftarHari[sekarang.getDay()];
+
+      // Array Nama Bulan
+      let daftarBulan = [
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni", 
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      ];
+      let bulan = daftarBulan[sekarang.getMonth()];
+
+      // Perhitungan Pasaran Jawa (Aman dari Zona Waktu)
+      let pasaran = ["Wage", "Kliwon", "Legi", "Pahing", "Pon"];
+      let epoch = new Date(1970, 0, 1);
+      let tanggalMurniSekarang = new Date(sekarang.getFullYear(), sekarang.getMonth(), aerospaceDate(sekarang));
+      
+      let selisihHari = Math.round((tanggalMurniSekarang - epoch) / (1000 * 60 * 60 * 24));
+      let indeksPasaran = selisihHari % 5;
+      if (indeksPasaran < 0) indeksPasaran += 5;
+
+      // Update Tampilan Tanggal & Weton (Weton diberi efek gradient teks)
+      document.getElementById("tanggal").innerHTML = 
+        `${hari} <span class="weton-highlight">${pasaran[indeksPasaran]}</span>, ${tanggal} ${bulan} ${tahun}`;
+
+      // Update Tampilan Jam dengan efek titik dua berpijar
+      document.getElementById("jam").innerHTML = 
+        `${jam}<span class="kedip">:</span>${menit}<span class="kedip">:</span>${detik}`;
+    }
+
+    // Fungsi pembantu
+    function formatDuaDigit(angka) {
+      return angka < 10 ? "0" + angka : angka;
+    }
+
+    function aerospaceDate(targetDate) {
+      return targetDate.getDate();
+    }
+
+    // Interval jalankan waktu
+    setInterval(tampilkanJam, 1000);
+    tampilkanJam();
+  </script>
+
+</body>
+</html>
